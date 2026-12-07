@@ -53,12 +53,11 @@ jobs:
             ghcr.io/${{ github.repository }}:${{ env.VERSION }}
             ghcr.io/${{ github.repository }}:latest
 
-      - name: Delete old image versions
+      - name: Delete an old image tag
+        if: ${{ inputs.delete_tag != '' && inputs.delete_tag != null }}
         env:
-          DELETE_TAG: ${{ inputs.delete_tag || 'v2.5.3' }}
+          DELETE_TAG: ${{ inputs.delete_tag }}
         run: |
-          ids=$(gh api "/users/${{ github.repository_owner }}/packages/container/${{ github.event.repository.name }}/versions" --paginate \
-            --jq '.[] | select((.metadata.container.tags | length) == 0 or (.metadata.container.tags | index(env.DELETE_TAG))) | .id')
-          for id in $ids; do
-            gh api -X DELETE "/users/${{ github.repository_owner }}/packages/container/${{ github.event.repository.name }}/versions/$id" || true
-          done
+          base="/users/${{ github.repository_owner }}/packages/container/${{ github.event.repository.name }}/versions"
+          ids=$(gh api "$base" --paginate --jq '.[] | select(.metadata.container.tags | index(env.DELETE_TAG)) | .id')
+          for id in $ids; do gh api -X DELETE "$base/$id"; done
