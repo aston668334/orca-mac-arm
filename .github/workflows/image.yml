@@ -7,6 +7,10 @@ on:
         description: Orca release tag from stablyai/orca, for example v1.4.294
         required: true
         default: v1.4.294
+      delete_tag:
+        description: Optional old image tag to delete, for example v1.4.200
+        required: false
+        default: ''
   push:
     branches: [main]
     paths: [Dockerfile, .github/workflows/image.yml]
@@ -49,10 +53,12 @@ jobs:
             ghcr.io/${{ github.repository }}:${{ env.VERSION }}
             ghcr.io/${{ github.repository }}:latest
 
-      - name: Delete old image versions that have no tag
+      - name: Delete old image versions
+        env:
+          DELETE_TAG: ${{ inputs.delete_tag || 'v2.5.3' }}
         run: |
           ids=$(gh api "/users/${{ github.repository_owner }}/packages/container/${{ github.event.repository.name }}/versions" --paginate \
-            --jq '.[] | select((.metadata.container.tags | length) == 0) | .id')
+            --jq '.[] | select((.metadata.container.tags | length) == 0 or (.metadata.container.tags | index(env.DELETE_TAG))) | .id')
           for id in $ids; do
             gh api -X DELETE "/users/${{ github.repository_owner }}/packages/container/${{ github.event.repository.name }}/versions/$id" || true
           done
