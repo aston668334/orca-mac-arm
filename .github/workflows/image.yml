@@ -1,0 +1,58 @@
+name: Build installer image
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Orca release tag from stablyai/orca, for example v1.4.294
+        required: true
+        default: v1.4.294
+  push:
+    branches: [main]
+    paths: [Dockerfile, .github/workflows/image.yml]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version || 'v1.4.294' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download installer from upstream
+        run: |
+          gh release download "$VERSION" -R stablyai/orca -p orca-macos-arm64.dmg
+          WANT=$(gh api "repos/stablyai/orca/releases/tags/$VERSION" \
+            --jq '.assets[] | select(.name=="orca-macos-arm64.dmg") | .digest' | sed 's/^sha256://')
+          echo "$WANT  orca-macos-arm64.dmg" | sha256sum -c -
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: false
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ env.VERSION }}
+            ghcr.io/${{ github.repository }}:latest
+
+      - name: Delete old image versions that have no tag
+        run: |
+          ids=$(gh api "/users/${{ github.repository_owner }}/packages/container/${{ github.event.repository.name }}/versions" --paginate \
+            --jq '.[] | select((.metadata.container.tags | length) == 0) | .id')
+          for id in $ids; do
+            gh api -X DELETE "/users/${{ github.repository_owner }}/packages/container/${{ github.event.repository.name }}/versions/$id" || true
+          done
