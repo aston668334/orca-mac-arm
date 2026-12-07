@@ -22,6 +22,16 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pattern: orca-macos-arm64.dmg
+            suffix: ''
+          - pattern: orca-windows-setup.exe
+            suffix: -windows
+          - pattern: orca-ide_*_amd64.deb
+            suffix: -linux-deb
     env:
       VERSION: ${{ inputs.version || 'v1.4.294' }}
       GH_TOKEN: ${{ github.token }}
@@ -30,10 +40,12 @@ jobs:
 
       - name: Download installer from upstream
         run: |
-          gh release download "$VERSION" -R stablyai/orca -p orca-macos-arm64.dmg
+          gh release download "$VERSION" -R stablyai/orca -p '${{ matrix.pattern }}'
+          FILE=$(ls ${{ matrix.pattern }})
           WANT=$(gh api "repos/stablyai/orca/releases/tags/$VERSION" \
-            --jq '.assets[] | select(.name=="orca-macos-arm64.dmg") | .digest' | sed 's/^sha256://')
-          echo "$WANT  orca-macos-arm64.dmg" | sha256sum -c -
+            --jq ".assets[] | select(.name==\"$FILE\") | .digest" | sed 's/^sha256://')
+          echo "$WANT  $FILE" | sha256sum -c -
+          echo "FILE=$FILE" >> "$GITHUB_ENV"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -47,14 +59,15 @@ jobs:
         with:
           context: .
           platforms: linux/amd64,linux/arm64
+          build-args: FILE=${{ env.FILE }}
           push: true
           provenance: false
           tags: |
-            ghcr.io/${{ github.repository }}:${{ env.VERSION }}
-            ghcr.io/${{ github.repository }}:latest
+            ghcr.io/${{ github.repository }}:${{ env.VERSION }}${{ matrix.suffix }}
+            ghcr.io/${{ github.repository }}:latest${{ matrix.suffix }}
 
       - name: Delete an old image tag
-        if: ${{ inputs.delete_tag != '' && inputs.delete_tag != null }}
+        if: ${{ matrix.suffix == '' && inputs.delete_tag != '' && inputs.delete_tag != null }}
         env:
           DELETE_TAG: ${{ inputs.delete_tag }}
         run: |

@@ -1,5 +1,6 @@
-# Image that only carries the Orca macOS arm64 installer.
+# Image that only carries one Orca installer file.
 FROM scratch
-COPY orca-macos-arm64.dmg /
+ARG FILE=orca-macos-arm64.dmg
+COPY ${FILE} /
 LABEL org.opencontainers.image.source="https://github.com/aston668334/orca-mac-arm" \
-      org.opencontainers.image.description="Orca (stablyai/orca) macOS arm64 installer"
+      org.opencontainers.image.description="Orca (stablyai/orca) installer mirror"

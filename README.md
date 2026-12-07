@@ -1,45 +1,76 @@
 # orca-mac-arm
 
-Mirror of the macOS arm64 (Apple Silicon) installer of
-[Orca](https://github.com/stablyai/orca) by stablyai.
+Mirror of the installers of [Orca](https://github.com/stablyai/orca) by stablyai.
 Orca runs a fleet of coding agents (Claude Code, Codex, Grok, Agy) with your own subscriptions.
 
-All copyrights belong to the Orca authors. This repository only mirrors the official release file.
+All copyrights belong to the Orca authors. This repository only mirrors official release files.
+
+## Files
+
+| System | File | Image tag |
+|---|---|---|
+| macOS arm64 (Apple Silicon) | `orca-macos-arm64.dmg` | `v1.4.294` |
+| Windows x64 | `orca-windows-setup.exe` | `v1.4.294-windows` |
+| Linux x64 (Ubuntu, Debian) | `orca-ide_1.4.294_amd64.deb` | `v1.4.294-linux-deb` |
+
+The SHA-256 of each file is in `v1.4.294/SHA256SUMS`. The values come from the official release.
 
 ## Way 1: git pull
 
 GitHub refuses files larger than 100 MB in a repository.
-So the installer is stored as parts of 45 MB each.
+So each installer is stored as parts of 45 MB each.
 
 ```sh
 git clone https://github.com/aston668334/orca-mac-arm.git   # or: git pull
 cd orca-mac-arm/v1.4.294
-./merge.sh
+```
+
+**macOS:**
+
+```sh
+./merge.sh orca-macos-arm64.dmg
 open orca-macos-arm64.dmg
 ```
 
-`merge.sh` joins the parts and checks the SHA-256 against the official value.
+**Linux:**
+
+```sh
+./merge.sh orca-ide_1.4.294_amd64.deb
+sudo apt install ./orca-ide_1.4.294_amd64.deb
+```
+
+**Windows:** double-click `merge.cmd`, or run it in `cmd`.
+It joins the parts into `orca-windows-setup.exe` and shows two SHA-256 values.
+The two values must be the same. Then run `orca-windows-setup.exe`.
+
+`./merge.sh` with no file name merges all installers.
 
 ## Way 2: docker pull
 
-The image `ghcr.io/aston668334/orca-mac-arm` holds only the `.dmg` file. It needs no login.
+Each image holds only one installer file. It needs no login.
+Change `TAG` and `FILE` to the values in the table above.
 
 ```sh
-docker pull ghcr.io/aston668334/orca-mac-arm:v1.4.294
-id=$(docker create ghcr.io/aston668334/orca-mac-arm:v1.4.294 x)
-docker cp "$id":/orca-macos-arm64.dmg .
+TAG=v1.4.294-linux-deb
+FILE=orca-ide_1.4.294_amd64.deb
+docker pull ghcr.io/aston668334/orca-mac-arm:$TAG
+id=$(docker create ghcr.io/aston668334/orca-mac-arm:$TAG x)
+docker cp "$id":/$FILE .
 docker rm "$id"
-shasum -a 256 orca-macos-arm64.dmg
+```
+
+Windows PowerShell:
+
+```powershell
+docker pull ghcr.io/aston668334/orca-mac-arm:v1.4.294-windows
+$id = docker create ghcr.io/aston668334/orca-mac-arm:v1.4.294-windows x
+docker cp "${id}:/orca-windows-setup.exe" .
+docker rm $id
+Get-FileHash orca-windows-setup.exe
 ```
 
 To build a new version, run the **Build installer image** workflow with the new tag.
 
 ## Way 3: Release
 
-Download `orca-macos-arm64.dmg` from the Releases page.
-
-## Versions
-
-| Version | Folder | SHA-256 |
-|---|---|---|
-| v1.4.294 | `v1.4.294/` | `84e5ed855b6e0e4526aeb115d54fcc136bea31360a96c98e5f3c94847d267833` |
+Download the files from the Releases page.
