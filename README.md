@@ -9,11 +9,13 @@ All copyrights belong to the Orca authors. This repository only mirrors official
 
 | System | File | Image tag |
 |---|---|---|
-| macOS arm64 (Apple Silicon) | `orca-macos-arm64.dmg` | `v1.4.294` |
-| Windows x64 | `orca-windows-setup.exe` | `v1.4.294-windows` |
-| Linux x64 (Ubuntu, Debian) | `orca-ide_1.4.294_amd64.deb` | `v1.4.294-linux-deb` |
+| macOS arm64 (Apple Silicon) | `orca-macos-arm64.dmg` | `v1.4.305` |
+| Windows x64 | `orca-windows-setup.exe` | `v1.4.305-windows` |
+| Linux x64 (Ubuntu, Debian) | `orca-ide_1.4.305_amd64.deb` | `v1.4.305-linux-deb` |
 
-The SHA-256 of each file is in `v1.4.294/SHA256SUMS`. The values come from the official release.
+The SHA-256 of each file is in `v1.4.305/SHA256SUMS`. The values come from the official release.
+
+Older versions stay in their own folders, for example `v1.4.294/`, and keep their image tags.
 
 ## Way 1: git pull
 
@@ -22,7 +24,7 @@ So each installer is stored as parts of 45 MB each.
 
 ```sh
 git clone https://github.com/aston668334/orca-mac-arm.git   # or: git pull
-cd orca-mac-arm/v1.4.294
+cd orca-mac-arm/v1.4.305
 ```
 
 **macOS:**
@@ -35,8 +37,8 @@ open orca-macos-arm64.dmg
 **Linux:**
 
 ```sh
-./merge.sh orca-ide_1.4.294_amd64.deb
-sudo apt install ./orca-ide_1.4.294_amd64.deb
+./merge.sh orca-ide_1.4.305_amd64.deb
+sudo apt install ./orca-ide_1.4.305_amd64.deb
 ```
 
 **Windows:** double-click `merge.cmd`, or run it in `cmd`.
@@ -51,8 +53,8 @@ Each image holds only one installer file. It needs no login.
 Change `TAG` and `FILE` to the values in the table above.
 
 ```sh
-TAG=v1.4.294-linux-deb
-FILE=orca-ide_1.4.294_amd64.deb
+TAG=v1.4.305-linux-deb
+FILE=orca-ide_1.4.305_amd64.deb
 docker pull ghcr.io/aston668334/orca-mac-arm:$TAG
 id=$(docker create ghcr.io/aston668334/orca-mac-arm:$TAG x)
 docker cp "$id":/$FILE .
@@ -62,8 +64,8 @@ docker rm "$id"
 Windows PowerShell:
 
 ```powershell
-docker pull ghcr.io/aston668334/orca-mac-arm:v1.4.294-windows
-$id = docker create ghcr.io/aston668334/orca-mac-arm:v1.4.294-windows x
+docker pull ghcr.io/aston668334/orca-mac-arm:v1.4.305-windows
+$id = docker create ghcr.io/aston668334/orca-mac-arm:v1.4.305-windows x
 docker cp "${id}:/orca-windows-setup.exe" .
 docker rm $id
 Get-FileHash orca-windows-setup.exe

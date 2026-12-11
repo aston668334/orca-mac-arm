@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Orca release tag from stablyai/orca, for example v1.4.294
+        description: Orca release tag from stablyai/orca, for example v1.4.305
         required: true
-        default: v1.4.294
+        default: v1.4.305
       delete_tag:
         description: Optional old image tag to delete, for example v1.4.200
         required: false
@@ -33,7 +33,7 @@ jobs:
           - pattern: orca-ide_*_amd64.deb
             suffix: -linux-deb
     env:
-      VERSION: ${{ inputs.version || 'v1.4.294' }}
+      VERSION: ${{ inputs.version || 'v1.4.305' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
