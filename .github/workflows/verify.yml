@@ -1,0 +1,49 @@
+name: Verify
+
+# Check the published files the same way a user gets them:
+# pull each image without login, and clone the repository and merge the parts.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version tag, for example v1.4.305
+        required: true
+        default: v1.4.305
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suffix: ['', -windows, -linux-deb]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull and check installer
+        env:
+          IMG: ghcr.io/${{ github.repository }}:${{ inputs.version }}${{ matrix.suffix }}
+          SUMS: ${{ inputs.version }}/SHA256SUMS
+        run: |
+          docker logout ghcr.io || true
+          docker pull "$IMG"
+          id=$(docker create "$IMG" x)
+          docker cp "$id":/ "$RUNNER_TEMP/out"
+          docker rm "$id"
+          cd "$RUNNER_TEMP/out" && ls -l
+          n=0
+          for f in orca-*; do
+            grep "  $f\$" "$GITHUB_WORKSPACE/$SUMS" | sha256sum -c -
+            n=$((n+1))
+          done
+          test "$n" = 1
+
+  git:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone without login and merge all parts
+        run: |
+          git clone "https://github.com/${{ github.repository }}.git" repo
+          sh "repo/${{ inputs.version }}/merge.sh"
