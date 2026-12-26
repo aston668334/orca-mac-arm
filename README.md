@@ -15,7 +15,7 @@ All copyrights belong to the Orca authors. This repository only mirrors official
 
 The SHA-256 of each file is in `v1.4.318/SHA256SUMS`. The values come from the official release.
 
-v1.4.318 is available as images only (Way 2). The newest version in git (Way 1) is v1.4.305.
+v1.4.318 is available as images (Way 2) and from the Release (Way 3). The newest version in git (Way 1) is v1.4.305.
 The `latest`, `latest-windows` and `latest-linux-deb` tags point to v1.4.318.
 
 Older versions stay in their own folders, for example `v1.4.294/`, and keep their image tags.
@@ -78,4 +78,5 @@ To build a new version, run the **Build installer image** workflow with the new 
 
 ## Way 3: Release
 
-Download the files from the Releases page.
+Download the files from the [v1.4.318 Release](https://github.com/aston668334/orca-mac-arm/releases/tag/v1.4.318). It needs no login.
+Older versions are on the [Releases page](https://github.com/aston668334/orca-mac-arm/releases).
